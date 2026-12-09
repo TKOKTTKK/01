@@ -1117,7 +1117,6 @@
       txt = "TRX余额 " + TRX_BAL.toFixed(2) + "";
       if (feeTrx > 0 && TRX_BAL + 1e-9 < feeTrx) {
         txt += "";
-        note.classList.add("warn");
       }
     }
     note.textContent = txt;
