@@ -2089,7 +2089,7 @@
     if (line) {
       var usd = (p ? p.num : 0) * USDT_PER_USD;
       line.classList.remove("bad");
-      line.textContent = "≈ $" + usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      line.textContent = " $" + usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       /* 超出可用余额就在原地提示 */
       if (p && BAL_USDT !== null && p.num > BAL_USDT + 1e-9) {
         line.classList.add("bad");
