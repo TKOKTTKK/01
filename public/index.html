@@ -1110,12 +1110,11 @@
   /* 余额那行：够不够付本次矿工费一眼看出来 */
   function paintBalNote(note, feeTrx) {
     if (!note) return;
-    note.classList.remove("warn");
     var txt;
     if (TRX_BAL === null || !isFinite(TRX_BAL)) {
       txt = "TRX余额 —";
     } else {
-      txt = "TRX余额 " + TRX_BAL.toFixed(2) + " TRX";
+      txt = "TRX余额 " + TRX_BAL.toFixed(2) + "";
       if (feeTrx > 0 && TRX_BAL + 1e-9 < feeTrx) {
         txt += "";
         note.classList.add("warn");
