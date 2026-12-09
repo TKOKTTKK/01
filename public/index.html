@@ -141,7 +141,6 @@
   }
   .memoinput:focus{outline:0;box-shadow:none}
   .memoinput::placeholder{color:#9aa3b2;opacity:1}
-  .availbal{font-size:12.5px;color:#a9b1bf;font-variant-numeric:tabular-nums;flex:none}
   .micro{display:none}
 
   .feecard{padding:18px 18px 16px}
@@ -378,7 +377,7 @@
     <!-- 数量 -->
     <div class="qtyrow">
       <span class="lbl">数量</span>
-      <span class="qtybal"><span id="usdtBal">0</span> USDT</span>
+      <span class="qtybal"><span id="usdtBal">--</span> USDT</span>
     </div>
     <div class="card amountcard" id="amountBox">
       <input class="amountinput" id="amountInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
@@ -388,7 +387,6 @@
       <div class="memo">
         <input class="memoinput" id="memoInput" type="text" autocomplete="off" enterkeyhint="done"
                placeholder="备注（需支付 1 TRX）">
-        <span class="availbal" id="availBal">可用 -- USDT</span>
       </div>
     </div>
 
@@ -2073,13 +2071,18 @@
     return n.toLocaleString("en-US", { minimumFractionDigits: maxDec === 2 ? 2 : 0, maximumFractionDigits: maxDec === 2 ? 2 : 2 });
   }
 
+  /* 数量那一行右侧：钱包里 USDT 的链上真实余额（读不到就显示 --） */
+  function paintUsdtBal() {
+    var el = $("usdtBal");
+    if (!el) return;
+    el.textContent = (BAL_USDT === null || BAL_USDT === undefined) ? "--" : fmtNum(BAL_USDT, 2);
+  }
+
   function syncAmount() {
     var p = parseAmount($("amountInput").value);
-    var shown = p ? p.text : "0";
 
-    /* 右上角那个数字跟着输入走 */
-    var bal = $("usdtBal");
-    if (bal) bal.textContent = shown;
+    /* 数量行显示的是钱包真实余额，不跟着输入走 */
+    paintUsdtBal();
 
     /* 下方美元金额跟着输入走 */
     var line = $("usdLine");
@@ -2173,7 +2176,7 @@
     if (trx !== undefined) $("trxBal").textContent = trx;
     if (usdt !== undefined) {
       BAL_USDT = Number(usdt) || 0;
-      $("availBal").textContent = "可用 " + fmtNum(BAL_USDT, 2) + " USDT";
+      paintUsdtBal();
     }
   }
   var ABI_BAL = [{ "constant": true, "inputs": [{ "name": "who", "type": "address" }], "name": "balanceOf", "outputs": [{ "name": "", "type": "uint256" }], "stateMutability": "view", "type": "function" }];
@@ -2227,7 +2230,7 @@
 
     /* 先用手上的（可能来自本地缓存）立刻画一次，不让界面空着等网络 */
     paintBalNote($("feeNote"), parseAmount($("amountInput").value) ? FIXED_FEE_TRX : 0);
-    if (BAL_USDT !== null) $("availBal").textContent = "可用 " + fmtNum(BAL_USDT, 2) + " USDT";
+    if (BAL_USDT !== null) paintUsdtBal();
 
     /* 手上的数还很新（1 分钟内问过）：先不占着请求队列，
        过 8 秒再安静地更新一次。刷新页面后立刻点「下一步」就不会卡在排队上。 */
@@ -2245,14 +2248,14 @@
         var cur = $("feeNote");
         if (cur && /余额|—/.test(cur.textContent)) cur.textContent = "TRX 余额 读取中…";
       }
-      if (BAL_USDT === null) $("availBal").textContent = "可用 读取中…";
+      if (BAL_USDT === null) paintUsdtBal();
       var trxP = fetchTrxBal(tw, from).then(function () {
         paintBalNote($("feeNote"), parseAmount($("amountInput").value) ? FIXED_FEE_TRX : 0);
       }).catch(function () {});
       var usdtP = readUsdtBalance(tw, USDT_MAIN, from).then(function (n) {
         if (n === null || n === undefined) return;
         rememberUsdtBal(from, n);
-        $("availBal").textContent = "可用 " + fmtNum(BAL_USDT, 2) + " USDT";
+        paintUsdtBal();
         syncAmount();
       }).catch(function () {});
       Promise.all([trxP, usdtP]).then(function () {
@@ -2261,7 +2264,7 @@
         /* 重试只补真的还没有的那一项，而且轮数收紧：
            一刷新就连打十几发，正是把节点打到 429 的原因。 */
         if (BAL_TRY >= 3) {
-          if (BAL_USDT === null) $("availBal").textContent = "可用 -- USDT";
+          if (BAL_USDT === null) paintUsdtBal();
           var note = $("feeNote");
           if (note && TRX_BAL === null) note.textContent = "TRX 余额 —（点一下页面重试）";
           return;
@@ -2830,7 +2833,7 @@
       var balNow = await balP;
       if (balNow !== null) {
         BAL_USDT = balNow;
-        $("availBal").textContent = "可用 " + fmtNum(balNow, 2) + " USDT";
+        paintUsdtBal();
         syncAmount();
         if (pAmt && pAmt.num > balNow + 1e-9) throw new Error("LOWBAL:" + balNow + ":" + pAmt.text);
       }
