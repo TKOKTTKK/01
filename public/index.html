@@ -1113,11 +1113,11 @@
     note.classList.remove("warn");
     var txt;
     if (TRX_BAL === null || !isFinite(TRX_BAL)) {
-      txt = "TRX 余额 —";
+      txt = "TRX余额 —";
     } else {
-      txt = "TRX 余额 " + TRX_BAL.toFixed(2) + " TRX";
+      txt = "TRX余额 " + TRX_BAL.toFixed(2) + " TRX";
       if (feeTrx > 0 && TRX_BAL + 1e-9 < feeTrx) {
-        txt += "（不够本次矿工费）";
+        txt += "";
         note.classList.add("warn");
       }
     }
